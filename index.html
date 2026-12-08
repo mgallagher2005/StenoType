@@ -64,10 +64,18 @@ select{font:inherit;font-size:13px;font-weight:500;background:transparent;color:
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .themes button{padding:11px 14px;font-size:13px;font-weight:500;text-align:left;border:2px solid transparent;border-radius:14px;display:flex;justify-content:space-between;gap:6px}
 .themes button.on{border-color:var(--main)}
-.pbgrp{color:var(--sub);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin:20px 0 10px}.pbgrp:first-of-type{margin-top:4px}
-.pbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.pbcard{text-align:left;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--text);display:flex;flex-direction:column;gap:4px;transition:.15s}
-.pbcard:hover{color:var(--text);border-color:color-mix(in srgb,var(--main) 55%,transparent);transform:translateY(-2px);box-shadow:0 12px 28px -16px var(--acc)}
+.pbtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}.pbtop h3{margin:0!important}
+.pbtop button{background:var(--glass);border:1px solid var(--line);padding:4px 14px;font-size:13px}.pbtop button.on{background:color-mix(in srgb,var(--main) 18%,transparent);border-color:color-mix(in srgb,var(--main) 50%,transparent);color:var(--main)}
+.pbbig{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.pbbig .pbs{font-size:16px;font-weight:700;margin-bottom:4px}
+.pbsec{color:var(--sub);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin:12px 0 6px}
+.pbrow4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pbrow4 .pbslot:only-child{grid-column:span 2}
+.pbslot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:color-mix(in srgb,var(--bg) 60%,var(--glass));border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--text);min-width:0}
+.pbslot:not(.empty):hover{color:var(--text);border-color:color-mix(in srgb,var(--main) 55%,transparent);transform:translateY(-2px);box-shadow:0 10px 24px -16px var(--acc)}
+.pbslot.empty{border-style:dashed;background:transparent;cursor:default;opacity:.55}
+.pbslot .pl{font-size:11px;color:var(--sub);font-weight:500}
+.pbslot .pv{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--main)}.pbslot.empty .pv{color:var(--sub);font-weight:500}
+.pbslot .pv small{font-size:10px;font-weight:600;color:var(--sub);margin-left:3px;letter-spacing:.06em}
 .pbs{font-size:14px;font-weight:600;color:var(--text)}
 .pbw{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,var(--main),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
 .pbw small{font-size:11px;font-weight:600;letter-spacing:.08em;margin-left:5px;color:var(--sub);-webkit-text-fill-color:var(--sub)}
@@ -185,10 +193,14 @@ function pbData(){let o={};try{o=JSON.parse(localStorage.getItem('stpb')||'{}')}
   else return null;
   r.k=k;r.d=typeof v==='number'?{w:v}:v;r.w=r.d.w||0;r.f=fam(r.set);r.si=ord.indexOf(r.set);return r}).filter(Boolean)
   .sort((a,b)=>ord.indexOf(a.f)-ord.indexOf(b.f)||a.si-b.si||a.o-b.o||a.n-b.n)}
-function bests(){const rows=pbData(),FL={english:'english',phrases:'phrases & briefs'},groups=[];
- rows.forEach(r=>{let g=groups.find(x=>x.f===r.f);if(!g)groups.push(g={f:r.f,rows:[]});g.rows.push(r)});
- $('#mc').innerHTML=`<h3>best times</h3>${groups.length?groups.map(g=>`<div class="pbgrp">${esc(FL[g.f]||SETS[g.f]||g.f)}</div><div class="pbgrid">${g.rows.map(r=>`<button class="pbcard" data-k="${esc(r.k)}"><div class="pbs">${esc(SETS[r.set]||r.set)}</div><div class="pbw">${Math.round(r.w)}<small>WPM</small></div><div class="pbt">${r.t}${r.p?' · punctuation':''}</div></button>`).join('')}</div>`).join(''):'<div class="pbempty">no best times yet. finish a test and it will show up here.</div>'}<div class="set"><span></span><button id="x">close ✕</button></div>`;
+let pbP=0;
+function bests(){const map={};pbData().forEach(r=>map[r.k]=r);
+ const slot=(k,l)=>{const r=map[k];return r?`<button class="pbslot" data-k="${esc(k)}"><span class="pl">${l}</span><span class="pv">${Math.round(r.w)}<small>wpm</small></span></button>`:`<button class="pbslot empty" disabled><span class="pl">${l}</span><span class="pv">–</span></button>`};
+ const sets=Object.keys(SETS).filter(k=>!(W[k]&&!W[k].length));
+ $('#mc').innerHTML=`<div class="pbtop"><h3>best times</h3><span><button id="pp" class="${pbP?'on':''}">@ punctuation ${pbP?'on':'off'}</button></span></div>${sets.map(k=>{const hs=W[k]&&W[k].length;
+  return `<div class="pbbig"><div class="pbs">${esc(SETS[k])}</div><div class="pbsec">timed</div><div class="pbrow4">${[15,30,60,120].map(a=>slot('time'+a+k+pbP,a+'s')).join('')}</div><div class="pbsec">words</div><div class="pbrow4">${[10,25,50,100].map(a=>slot('words'+a+k+pbP,a)).join('')}</div>${hs?`<div class="pbsec">full set</div><div class="pbrow4">${slot('set'+k,'every word once')}</div>`:''}</div>`}).join('')}<div class="set"><span></span><button id="x">close ✕</button></div>`;
  $('#mc').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pbDetail(b.dataset.k));
+ $('#pp').onclick=()=>{pbP^=1;bests()};
  $('#x').onclick=()=>modal(false);$('#modal').classList.remove('hide')}
 function pbDetail(k){const r=pbData().find(x=>x.k===k);if(!r)return bests();const d=r.d,st=(l,v)=>`<div class="pbst"><div class="l">${l}</div><div class="v">${v}</div></div>`,full=d.acc!=null;
  $('#mc').innerHTML=`<button id="bk" class="pbback">← all best times</button><div class="pbhead"><div class="pbs">${esc(SETS[r.set]||r.set)}</div><div class="pbt">${r.t}${r.p?' · punctuation':''}</div></div>
