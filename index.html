@@ -64,9 +64,18 @@ select{font:inherit;font-size:13px;font-weight:500;background:transparent;color:
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .themes button{padding:11px 14px;font-size:13px;font-weight:500;text-align:left;border:2px solid transparent;border-radius:14px;display:flex;justify-content:space-between;gap:6px}
 .themes button.on{border-color:var(--main)}
-.pbrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.pbrow:last-of-type{border-bottom:0}
-.pbrow .cat{color:var(--text);font-weight:500}.pbrow .cat small{display:block;color:var(--sub);font-size:12px;font-weight:400;margin-top:2px}
-.pbrow .wpm{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,var(--main),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}.pbrow .wpm small{font-size:11px;font-weight:600;color:var(--sub);-webkit-text-fill-color:var(--sub);margin-left:4px;letter-spacing:.08em}
+.pbgrp{color:var(--sub);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin:20px 0 10px}.pbgrp:first-of-type{margin-top:4px}
+.pbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pbcard{text-align:left;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--text);display:flex;flex-direction:column;gap:4px;transition:.15s}
+.pbcard:hover{color:var(--text);border-color:color-mix(in srgb,var(--main) 55%,transparent);transform:translateY(-2px);box-shadow:0 12px 28px -16px var(--acc)}
+.pbs{font-size:14px;font-weight:600;color:var(--text)}
+.pbw{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,var(--main),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.pbw small{font-size:11px;font-weight:600;letter-spacing:.08em;margin-left:5px;color:var(--sub);-webkit-text-fill-color:var(--sub)}
+.pbt{font-size:12px;color:var(--sub)}
+.pbback{background:var(--glass);border:1px solid var(--line);padding:6px 14px;font-size:13px}
+.pbhead{margin-top:18px}.pbhead .pbs{font-size:20px;font-weight:700}
+.pbstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:10px}
+.pbst{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.pbst .l{color:var(--sub);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}.pbst .v{font-size:20px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
 .pbempty{color:var(--sub);font-size:14px;padding:6px 0}
 @media(max-width:600px){:root{--fs:22px}.big .v{font-size:52px}.app{padding:18px 14px}.stage{padding:14px 16px;border-radius:18px}#res{padding:20px}.bar{border-radius:22px}}
 </style></head>
@@ -149,7 +158,7 @@ function results(){const tt=T.tt,last=tt[tt.length-1],dur=S.mode==='time'?S.amt:
  let tot=0;for(const l of T.lens)tot+=l||0;const raw=(T.lens.reduce((a,b)=>a+(b||0),0)+T.miss.length*4)/5/(dur/60);
  let burst=net;for(let k=0;k+5<=T.lens.length;k++){const dt=tt[k+5]-tt[k];if(dt>200){let c=0;for(let j=k;j<k+5;j++)c+=T.lens[j];if(c){burst=Math.max(burst,c/5/(dt/60000))}}}
  const slow=[];for(let i=1;i<T.lens.length;i++)if(T.lens[i])slow.push([T.words[i],tt[i+1]-tt[i]]);slow.sort((a,b)=>b[1]-a[1]);
- let pb='',key=S.mode==='set'?`set${S.set}`:`${S.mode}${S.amt}${S.set}${S.punct}`;try{const o=JSON.parse(localStorage.getItem('stpb')||'{}');const old=o[key]||0;if(net>old){o[key]=net;localStorage.setItem('stpb',JSON.stringify(o));pb=old?`<em>new personal best! (was ${Math.round(old)})</em>`:'<em>first result saved</em>'}else pb=`<span style="color:var(--sub);font-size:13px">best ${Math.round(old)}</span>`}catch(e){}
+ let pb='',key=S.mode==='set'?`set${S.set}`:`${S.mode}${S.amt}${S.set}${S.punct}`;try{const o=JSON.parse(localStorage.getItem('stpb')||'{}');const r0=o[key],old=r0==null?0:typeof r0==='number'?r0:r0.w||0;if(net>old){o[key]={w:net,acc:accp(),raw:Math.round(raw),burst:Math.round(burst),streak:T.best,err:T.err,dur:Math.round(dur),words:T.lens.filter(x=>x).length,d:Date.now()};localStorage.setItem('stpb',JSON.stringify(o));pb=old?`<em>new personal best! (was ${Math.round(old)})</em>`:'<em>first result saved</em>'}else pb=`<span style="color:var(--sub);font-size:13px">best ${Math.round(old)}</span>`}catch(e){}
  pending=T.miss.slice();const f=S.force&&pending.length;
  const st=(l,v)=>`<div class="small"><div class="l">${l}</div><div class="v">${v}</div></div>`;
  $('#res').innerHTML=`<div class="top"><div class="big"><div class="l">wpm</div><div class="v">${Math.round(net)}</div>${pb}</div><div class="big"><div class="l">acc</div><div class="v">${accp()}%</div></div><div class="stats">${st('raw',Math.round(raw))+st('peak burst',Math.round(burst))+st('best streak',T.best)+st('errors',T.err)+st('time',Math.round(dur)+'s')+st('words',T.lens.filter(x=>x).length)}</div></div>${chart()}
@@ -168,13 +177,25 @@ function modal(open){$('#modal').classList.toggle('hide',!open);if(!open){show(v
  $('#mc').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S[b.dataset.t]^=1;save();modal(true)});
  $('#mc').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S[b.dataset.c]=b.dataset.v;save();modal(true)});
  $('#fs').oninput=e=>{S.fs=+e.target.value;theme();save()};$('#x').onclick=()=>modal(false)}
-function bests(){let o={};try{o=JSON.parse(localStorage.getItem('stpb')||'{}')}catch(e){}
- const rows=Object.entries(o).map(([k,v])=>{let m;
-  if(m=k.match(/^(time|words)(\d+)(.+?)([01])$/))return{o:m[1]==='time'?0:1,n:+m[2],set:m[3],v,t:m[1]==='time'?m[2]+'s timed':m[2]+' words',p:m[4]==='1'};
-  if(m=k.match(/^set(.+)$/))return{o:2,n:0,set:m[1],v,t:'full set',p:false};
-  return null}).filter(Boolean).sort((a,b)=>a.o-b.o||(SETS[a.set]||a.set).localeCompare(SETS[b.set]||b.set)||a.n-b.n);
- $('#mc').innerHTML=`<h3>best times</h3>${rows.length?rows.map(r=>`<div class="pbrow"><div class="cat">${esc(SETS[r.set]||r.set)}<small>${r.t}${r.p?' · punctuation':''}</small></div><div class="wpm">${Math.round(r.v)}<small>WPM</small></div></div>`).join(''):'<div class="pbempty">no best times yet. finish a test and it will show up here.</div>'}<div class="set"><span></span><button id="x">close ✕</button></div>`;
+function pbData(){let o={};try{o=JSON.parse(localStorage.getItem('stpb')||'{}')}catch(e){}
+ const ord=Object.keys(SETS),fam=k=>k.startsWith('english')?'english':k.startsWith('phrases')?'phrases':k;
+ return Object.entries(o).map(([k,v])=>{let m,r;
+  if(m=k.match(/^(time|words)(\d+)(.+?)([01])$/))r={o:m[1]==='time'?0:1,n:+m[2],set:m[3],t:m[1]==='time'?m[2]+'s timed':m[2]+' words',p:m[4]==='1'};
+  else if(m=k.match(/^set(.+)$/))r={o:2,n:0,set:m[1],t:'full set',p:false};
+  else return null;
+  r.k=k;r.d=typeof v==='number'?{w:v}:v;r.w=r.d.w||0;r.f=fam(r.set);r.si=ord.indexOf(r.set);return r}).filter(Boolean)
+  .sort((a,b)=>ord.indexOf(a.f)-ord.indexOf(b.f)||a.si-b.si||a.o-b.o||a.n-b.n)}
+function bests(){const rows=pbData(),FL={english:'english',phrases:'phrases & briefs'},groups=[];
+ rows.forEach(r=>{let g=groups.find(x=>x.f===r.f);if(!g)groups.push(g={f:r.f,rows:[]});g.rows.push(r)});
+ $('#mc').innerHTML=`<h3>best times</h3>${groups.length?groups.map(g=>`<div class="pbgrp">${esc(FL[g.f]||SETS[g.f]||g.f)}</div><div class="pbgrid">${g.rows.map(r=>`<button class="pbcard" data-k="${esc(r.k)}"><div class="pbs">${esc(SETS[r.set]||r.set)}</div><div class="pbw">${Math.round(r.w)}<small>WPM</small></div><div class="pbt">${r.t}${r.p?' · punctuation':''}</div></button>`).join('')}</div>`).join(''):'<div class="pbempty">no best times yet. finish a test and it will show up here.</div>'}<div class="set"><span></span><button id="x">close ✕</button></div>`;
+ $('#mc').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pbDetail(b.dataset.k));
  $('#x').onclick=()=>modal(false);$('#modal').classList.remove('hide')}
+function pbDetail(k){const r=pbData().find(x=>x.k===k);if(!r)return bests();const d=r.d,st=(l,v)=>`<div class="pbst"><div class="l">${l}</div><div class="v">${v}</div></div>`,full=d.acc!=null;
+ $('#mc').innerHTML=`<button id="bk" class="pbback">← all best times</button><div class="pbhead"><div class="pbs">${esc(SETS[r.set]||r.set)}</div><div class="pbt">${r.t}${r.p?' · punctuation':''}</div></div>
+ <div class="top" style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-end;margin:18px 0"><div class="big"><div class="l">wpm</div><div class="v">${Math.round(r.w)}</div></div>${full?`<div class="big"><div class="l">acc</div><div class="v">${d.acc}%</div></div>`:''}</div>
+ ${full?`<div class="pbstats">${st('raw wpm',d.raw)+st('peak burst',d.burst)+st('best streak',d.streak)+st('errors',d.err)+st('time',d.dur+'s')+st('words',d.words)+(d.d?st('set on',new Date(d.d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})):'')}</div>`:'<div class="pbempty">this best was saved before run details were tracked. beat it once and the full breakdown will appear here.</div>'}
+ <div class="set"><span></span><button id="x">close ✕</button></div>`;
+ $('#bk').onclick=bests;$('#x').onclick=()=>modal(false)}
 $('#gear').onclick=()=>modal(true);$('#best').onclick=bests;$('#modal').onclick=e=>{if(e.target.id==='modal')modal(false)};
 $('#words').onclick=()=>inp.focus();inp.onfocus=()=>$('#words').classList.remove('blur');inp.onblur=()=>{if(view==='test'&&$('#modal').classList.contains('hide')&&!T.ended)$('#words').classList.add('blur')};
 document.addEventListener('keydown',e=>{const mo=!$('#modal').classList.contains('hide');if(e.key==='Escape'&&mo)return modal(false);if(mo)return;
